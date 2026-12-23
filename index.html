@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Конструктор розкладу профільного ліцею (10-ті класи)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">10</div>
+        <div>
+          <h1>Конструктор розкладу профільного ліцею</h1>
+          <p class="subtitle">Паралель 10-х класів · Панель директора та завуча · 5-денний тиждень</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="save-status" class="save-indicator" aria-live="polite">Збережено локально</span>
+        <button id="btn-export-csv" class="btn btn-primary" type="button">
+          Експорт у CSV (Excel)
+        </button>
+        <button id="btn-reset-demo" class="btn btn-outline" type="button">
+          Скинути до демо-даних
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Основна навігація">
+    <div class="container tabs-inner">
+      <button class="tab-btn active" type="button" data-tab="settings" aria-selected="true">
+        1. Налаштування паралелі та курсів
+      </button>
+      <button class="tab-btn" type="button" data-tab="schedule" aria-selected="false">
+        2. Розумна сітка розкладу
+      </button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: SETTINGS -->
+    <section id="tab-settings" class="tab-panel active" aria-label="Налаштування паралелі та курсів">
+      <!-- Classes -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Класи паралелі</h2>
+            <p class="card-desc">Редагуйте назви та профілі навчання. За замовчуванням налаштовано 3 профільні класи.</p>
+          </div>
+        </div>
+        <div id="classes-grid" class="classes-grid"></div>
+      </article>
+
+      <!-- Teachers -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Довідник учителів</h2>
+            <p class="card-desc">Педагогічний склад, залучений до викладання обов’язкових та вибіркових компонентів.</p>
+          </div>
+          <button id="btn-add-teacher" class="btn btn-secondary btn-sm" type="button">
+            + Додати вчителя
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ПІБ учителя</th>
+                <th>Основні предмети / напрям</th>
+                <th class="col-actions">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="teachers-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Mandatory Components -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Обов’язкові освітні компоненти</h2>
+            <p class="card-desc">Базові та профільні предмети для кожного класу. Години враховуються у перевірці Санітарного регламенту (до 38 год/тиждень).</p>
+          </div>
+          <div class="header-controls">
+            <select id="filter-mandatory-class" class="form-select form-select-sm" aria-label="Фільтр за класом">
+              <option value="all">Усі класи</option>
+            </select>
+            <button id="btn-add-mandatory" class="btn btn-secondary btn-sm" type="button">
+              + Додати предмет
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Клас</th>
+                <th>Предмет</th>
+                <th>Рівень</th>
+                <th>Учитель</th>
+                <th class="col-num">Год/тиж</th>
+                <th class="col-actions">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="mandatory-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Elective Components -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Вибіркові освітні компоненти (міжкласні групи)</h2>
+            <p class="card-desc">Формуються вручну адміністрацією. Якщо сумарна кількість учнів у групі менша за 8 — система показує попередження.</p>
+          </div>
+          <button id="btn-add-elective" class="btn btn-secondary btn-sm" type="button">
+            + Додати вибірковий курс
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Назва курсу</th>
+                <th>Учитель</th>
+                <th class="col-num">Год/тиж</th>
+                <th class="col-num" id="th-el-c0">10-А</th>
+                <th class="col-num" id="th-el-c1">10-Б</th>
+                <th class="col-num" id="th-el-c2">10-В</th>
+                <th class="col-num">Разом учнів</th>
+                <th>Статус групи</th>
+                <th class="col-actions">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="electives-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: SCHEDULE GRID -->
+    <section id="tab-schedule" class="tab-panel" aria-label="Розумна сітка розкладу">
+      <!-- KPI / Diagnostics Bar -->
+      <div id="kpi-grid" class="kpi-grid"></div>
+
+      <!-- Toolbar -->
+      <article class="card toolbar-card">
+        <div class="toolbar-inner">
+          <div class="toolbar-left">
+            <h2>Сітка розкладу (Пн–Пт, 1–8 уроки)</h2>
+            <p class="card-desc">Натисніть на будь-який слот для ручного призначення. Вибіркові курси автоматично синхронізуються горизонтальним блоком на всю паралель.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="btn-auto-generate" class="btn btn-primary" type="button">
+              Автоматично згенерувати чорновий розклад
+            </button>
+            <button id="btn-clear-grid" class="btn btn-outline" type="button">
+              Очистити сітку
+            </button>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch swatch-basic"></span> Базовий компонент</span>
+          <span class="legend-item"><span class="swatch swatch-profile"></span> Профільний компонент</span>
+          <span class="legend-item"><span class="swatch swatch-elective"></span> Вибірковий (вся паралель)</span>
+          <span class="legend-item"><span class="swatch swatch-conflict"></span> Конфлікт учителя</span>
+        </div>
+      </article>
+
+      <!-- Conflicts alert banner -->
+      <div id="conflicts-banner" class="alert-banner alert-danger" hidden></div>
+
+      <!-- Schedule Table -->
+      <article class="card grid-card">
+        <div class="table-wrap">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th class="col-day">День</th>
+                <th class="col-lesson">Урок</th>
+                <th id="sched-th-c0" class="col-class">10-А</th>
+                <th id="sched-th-c1" class="col-class">10-Б</th>
+                <th id="sched-th-c2" class="col-class">10-В</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Конструктор розкладу профільного ліцею · Статичний вебзастосунок (HTML5 / CSS3 / Vanilla JS) · Дані зберігаються у LocalStorage вашого браузера.</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Edit/Add Teacher -->
+  <div id="modal-teacher" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-teacher-title">
+      <div class="modal-header">
+        <h3 id="modal-teacher-title">Додати вчителя</h3>
+        <button class="modal-close" type="button" data-close="modal-teacher" aria-label="Закрити">&times;</button>
+      </div>
+      <form id="form-teacher">
+        <input type="hidden" id="teacher-id" />
+        <div class="form-group">
+          <label for="teacher-name">ПІБ учителя</label>
+          <input id="teacher-name" class="form-input" type="text" required placeholder="Наприклад: Коваленко Олена Петрівна" />
+        </div>
+        <div class="form-group">
+          <label for="teacher-subjects">Основні предмети / напрям</label>
+          <input id="teacher-subjects" class="form-input" type="text" required placeholder="Наприклад: Українська мова, література" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close="modal-teacher">Скасувати</button>
+          <button class="btn btn-primary" type="submit">Зберегти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit/Add Mandatory Component -->
+  <div id="modal-mandatory" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-mandatory-title">
+      <div class="modal-header">
+        <h3 id="modal-mandatory-title">Додати обов’язковий предмет</h3>
+        <button class="modal-close" type="button" data-close="modal-mandatory" aria-label="Закрити">&times;</button>
+      </div>
+      <form id="form-mandatory">
+        <input type="hidden" id="mandatory-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mandatory-class">Клас</label>
+            <select id="mandatory-class" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label for="mandatory-type">Тип компонента</label>
+            <select id="mandatory-type" class="form-select" required>
+              <option value="basic">Базовий</option>
+              <option value="profile">Профільний</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="mandatory-name">Назва предмета</label>
+          <input id="mandatory-name" class="form-input" type="text" required placeholder="Наприклад: Алгебра і початки аналізу" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mandatory-teacher">Учитель</label>
+            <select id="mandatory-teacher" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label for="mandatory-hours">Годин на тиждень</label>
+            <input id="mandatory-hours" class="form-input" type="number" min="1" max="12" value="2" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close="modal-mandatory">Скасувати</button>
+          <button class="btn btn-primary" type="submit">Зберегти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit/Add Elective Component -->
+  <div id="modal-elective" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-elective-title">
+      <div class="modal-header">
+        <h3 id="modal-elective-title">Додати вибірковий курс</h3>
+        <button class="modal-close" type="button" data-close="modal-elective" aria-label="Закрити">&times;</button>
+      </div>
+      <form id="form-elective">
+        <input type="hidden" id="elective-id" />
+        <div class="form-group">
+          <label for="elective-name">Назва вибіркового курсу</label>
+          <input id="elective-name" class="form-input" type="text" required placeholder="Наприклад: Програмування" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="elective-teacher">Учитель</label>
+            <select id="elective-teacher" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label for="elective-hours">Годин на тиждень</label>
+            <input id="elective-hours" class="form-input" type="number" min="1" max="6" value="1" required />
+          </div>
+        </div>
+        <div class="form-label-block">Кількість учнів за класами:</div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label id="lbl-el-c0" for="elective-c0">10-А</label>
+            <input id="elective-c0" class="form-input" type="number" min="0" max="40" value="0" required />
+          </div>
+          <div class="form-group">
+            <label id="lbl-el-c1" for="elective-c1">10-Б</label>
+            <input id="elective-c1" class="form-input" type="number" min="0" max="40" value="0" required />
+          </div>
+          <div class="form-group">
+            <label id="lbl-el-c2" for="elective-c2">10-В</label>
+            <input id="elective-c2" class="form-input" type="number" min="0" max="40" value="0" required />
+          </div>
+        </div>
+        <div id="elective-sum-preview" class="preview-note">Разом учнів: 0</div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close="modal-elective">Скасувати</button>
+          <button class="btn btn-primary" type="submit">Зберегти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Assign Slot -->
+  <div id="modal-slot" class="modal-backdrop" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="modal-slot-title">
+      <div class="modal-header">
+        <h3 id="modal-slot-title">Призначити урок</h3>
+        <button class="modal-close" type="button" data-close="modal-slot" aria-label="Закрити">&times;</button>
+      </div>
+      <div id="modal-slot-body" class="slot-modal-body"></div>
+      <div class="modal-footer">
+        <button id="btn-clear-slot" class="btn btn-danger-outline" type="button">Очистити слот</button>
+        <button class="btn btn-outline" type="button" data-close="modal-slot">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
