@@ -29,7 +29,7 @@
         <div>
           <p class="brand-affiliation">Донецький обласний інститут післядипломної педагогічної освіти • Кафедра управління та адміністрування</p>
           <h1>Конструктор розкладу профільного ліцею</h1>
-          <p class="subtitle">Паралель 10-х класів · Панель директора та завуча · 5-денний тиждень</p>
+          <p class="subtitle">Паралель 10-х класів · Панель директора та завуча · Наказ МОН № 765 (ред. № 1674 від 19.12.2025)</p>
         </div>
       </div>
 
@@ -63,11 +63,19 @@
       <article class="card">
         <div class="card-header">
           <div>
-            <h2>Класи паралелі</h2>
-            <p class="card-desc">Редагуйте назви та профілі навчання. За замовчуванням налаштовано 3 профільні класи.</p>
+            <h2>Класи паралелі та профілі (наказ МОН № 1674)</h2>
+            <p class="card-desc">Оберіть семестр профільно-адаптаційного циклу (10-й клас) та профіль навчання за Типовою освітньою програмою.</p>
+          </div>
+          <div class="header-controls">
+            <label for="semester-select" class="semester-label">Семестр 10 класу:</label>
+            <select id="semester-select" class="form-select form-select-sm" aria-label="Семестр навчання">
+              <option value="1">І семестр (адаптаційний старт)</option>
+              <option value="2">ІІ семестр (поглиблення профілю)</option>
+            </select>
           </div>
         </div>
         <div id="classes-grid" class="classes-grid"></div>
+        <div id="profile-reference-box" class="profile-ref-box"></div>
       </article>
 
       <!-- Teachers -->
@@ -100,7 +108,7 @@
         <div class="card-header">
           <div>
             <h2>Обов’язкові освітні компоненти</h2>
-            <p class="card-desc">Базові та профільні предмети для кожного класу. Години враховуються у перевірці Санітарного регламенту (до 38 год/тиждень).</p>
+            <p class="card-desc">Базові та профільні предмети для кожного класу. Норматив ТОП (ред. № 1674): до 33 год/тиж без фізкультури + 3 год фізкультури (разом 36 год); «Захист України» — 2 год/тиж (не перерозподіляється).</p>
           </div>
           <div class="header-controls">
             <select id="filter-mandatory-class" class="form-select form-select-sm" aria-label="Фільтр за класом">
@@ -133,7 +141,7 @@
         <div class="card-header">
           <div>
             <h2>Вибіркові освітні компоненти (міжкласні групи)</h2>
-            <p class="card-desc">Формуються вручну адміністрацією. Якщо сумарна кількість учнів у групі менша за 8 — система показує попередження.</p>
+            <p class="card-desc">Формуються адміністрацією (мін. 2 год/тиж поза профілем для ліцеїв з укр. мовою навчання). Якщо учнів у групі менше 8 — система показує попередження.</p>
           </div>
           <button id="btn-add-elective" class="btn btn-secondary btn-sm" type="button">
             + Додати вибірковий курс
@@ -169,7 +177,7 @@
       <article class="card toolbar-card">
         <div class="toolbar-inner">
           <div class="toolbar-left">
-            <h2>Сітка розкладу (Пн–Пт, 1–8 уроки)</h2>
+            <h2>Сітка розкладу (Пн–Пт, 1–8 уроки) · <span id="grid-semester-badge" class="badge badge-basic">І семестр</span></h2>
             <p class="card-desc">Натисніть на будь-який слот для ручного призначення. Вибіркові курси автоматично синхронізуються горизонтальним блоком на всю паралель.</p>
           </div>
           <div class="toolbar-actions">
@@ -191,6 +199,9 @@
 
       <!-- Conflicts alert banner -->
       <div id="conflicts-banner" class="alert-banner alert-danger" hidden></div>
+
+      <!-- Normative Audit banner (MON 765 / 1674) -->
+      <div id="audit-banner" class="alert-banner alert-audit" hidden></div>
 
       <!-- Schedule Table -->
       <article class="card grid-card">
@@ -215,7 +226,7 @@
   <footer class="app-footer">
     <div class="container">
       <p class="footer-affiliation">Донецький обласний інститут післядипломної педагогічної освіти • Кафедра управління та адміністрування</p>
-      <p>Конструктор розкладу профільного ліцею · Статичний вебзастосунок (HTML5 / CSS3 / Vanilla JS) · Дані зберігаються у LocalStorage вашого браузера.</p>
+      <p>Конструктор розкладу профільного ліцею · Нормативна звірка: Типова освітня програма (наказ МОН від 26.05.2025 № 765 у редакції від 19.12.2025 № 1674) · Дані зберігаються у LocalStorage вашого браузера.</p>
     </div>
   </footer>
 
@@ -352,6 +363,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="rules-1674.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -3,70 +3,73 @@
   const DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця'];
   const DAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
   const LESSONS_PER_DAY = 8;
-  const SANITARY_MAX_HOURS = 38;
   const MIN_ELECTIVE_STUDENTS = 8;
+  const RULES = window.LYCEUM_RULES_1674 || null;
+  const MAX_BUDGET_HOURS = RULES ? RULES.meta.limits.budgetMaxWeekly : 36;
+  const MAX_WITHOUT_PE = RULES ? RULES.meta.limits.studentMaxWithoutPE : 33;
 
   function createDemoState() {
     const classes = [
-      { id: 'c0', name: '10-А', profile: 'Філологічний' },
-      { id: 'c1', name: '10-Б', profile: 'Математичний' },
-      { id: 'c2', name: '10-В', profile: 'Історичний' }
+      { id: 'c0', name: '10-А', profileId: 'lang_ukr', profile: 'Поглиблене вивчення української мови та літератури' },
+      { id: 'c1', name: '10-Б', profileId: 'stem_math_phys', profile: 'Поглиблене вивчення математики та фізики' },
+      { id: 'c2', name: '10-В', profileId: 'soc_hist', profile: 'Поглиблене вивчення історії та громадянської освіти' }
     ];
 
     const teachers = [
       { id: 't1', name: 'Коваленко Олена Петрівна', subjects: 'Українська мова, література' },
       { id: 't2', name: 'Мельник Андрій Іванович', subjects: 'Математика, алгебра, геометрія' },
-      { id: 't3', name: 'Бондаренко Наталія Сергіївна', subjects: 'Історія України, всесвітня історія' },
+      { id: 't3', name: 'Бондаренко Наталія Сергіївна', subjects: 'Історія України, всесвітня історія, громадянська освіта' },
       { id: 't4', name: 'Шевченко Ірина Вікторівна', subjects: 'Англійська мова' },
       { id: 't5', name: 'Ткаченко Дмитро Олександрович', subjects: 'Фізика, астрономія, інформатика' },
-      { id: 't6', name: 'Кравченко Марія Василівна', subjects: 'Біологія, екологія, географія' },
+      { id: 't6', name: 'Кравченко Марія Василівна', subjects: 'Біологія, екологія, географія, природничі науки' },
       { id: 't7', name: 'Лисенко Сергій Миколайович', subjects: 'Фізична культура, Захист України' },
       { id: 't8', name: 'Савченко Оксана Юріївна', subjects: 'Мистецтво, хореографія, вокал, дизайн' }
     ];
 
     const mandatory = [
-      // 10-А (Філологічний)
-      { id: 'm1', classId: 'c0', name: 'Українська мова', type: 'profile', teacherId: 't1', hours: 5 },
+      // 10-А (Українська мова та література)
+      { id: 'm1', classId: 'c0', name: 'Українська мова', type: 'profile', teacherId: 't1', hours: 4 },
       { id: 'm2', classId: 'c0', name: 'Українська література', type: 'profile', teacherId: 't1', hours: 4 },
-      { id: 'm3', classId: 'c0', name: 'Англійська мова', type: 'profile', teacherId: 't4', hours: 5 },
-      { id: 'm4', classId: 'c0', name: 'Математика', type: 'basic', teacherId: 't2', hours: 3 },
-      { id: 'm5', classId: 'c0', name: 'Історія України', type: 'basic', teacherId: 't3', hours: 2 },
-      { id: 'm6', classId: 'c0', name: 'Біологія і екологія', type: 'basic', teacherId: 't6', hours: 2 },
-      { id: 'm7', classId: 'c0', name: 'Фізика', type: 'basic', teacherId: 't5', hours: 2 },
+      { id: 'm3', classId: 'c0', name: 'Англійська мова', type: 'basic', teacherId: 't4', hours: 3 },
+      { id: 'm4', classId: 'c0', name: 'Інтегрований курс математики', type: 'basic', teacherId: 't2', hours: 3 },
+      { id: 'm5', classId: 'c0', name: 'Історія та громадянська освіта', type: 'basic', teacherId: 't3', hours: 3 },
+      { id: 'm6', classId: 'c0', name: 'Інтегрований природничий курс', type: 'basic', teacherId: 't6', hours: 4 },
+      { id: 'm7', classId: 'c0', name: 'Захист України', type: 'basic', teacherId: 't7', hours: 2 },
       { id: 'm8', classId: 'c0', name: 'Фізична культура', type: 'basic', teacherId: 't7', hours: 3 },
+      { id: 'm8a', classId: 'c0', name: 'Мистецтво / Технології / Інформатика', type: 'basic', teacherId: 't8', hours: 4 },
 
-      // 10-Б (Математичний)
-      { id: 'm9', classId: 'c1', name: 'Алгебра і початки аналізу', type: 'profile', teacherId: 't2', hours: 5 },
-      { id: 'm10', classId: 'c1', name: 'Геометрія', type: 'profile', teacherId: 't2', hours: 3 },
+      // 10-Б (Математика та фізика)
+      { id: 'm9', classId: 'c1', name: 'Алгебра і початки аналізу', type: 'profile', teacherId: 't2', hours: 4 },
+      { id: 'm10', classId: 'c1', name: 'Геометрія', type: 'profile', teacherId: 't2', hours: 2 },
       { id: 'm11', classId: 'c1', name: 'Фізика', type: 'profile', teacherId: 't5', hours: 4 },
-      { id: 'm12', classId: 'c1', name: 'Інформатика', type: 'profile', teacherId: 't5', hours: 2 },
-      { id: 'm13', classId: 'c1', name: 'Українська мова', type: 'basic', teacherId: 't1', hours: 2 },
+      { id: 'm12', classId: 'c1', name: 'Інформатика', type: 'basic', teacherId: 't5', hours: 2 },
+      { id: 'm13', classId: 'c1', name: 'Українська мова і література', type: 'basic', teacherId: 't1', hours: 4 },
       { id: 'm14', classId: 'c1', name: 'Англійська мова', type: 'basic', teacherId: 't4', hours: 3 },
-      { id: 'm15', classId: 'c1', name: 'Історія України', type: 'basic', teacherId: 't3', hours: 2 },
+      { id: 'm15', classId: 'c1', name: 'Історія та громадянська освіта', type: 'basic', teacherId: 't3', hours: 3 },
+      { id: 'm15a', classId: 'c1', name: 'Інтегрований природничий курс', type: 'basic', teacherId: 't6', hours: 3 },
+      { id: 'm15b', classId: 'c1', name: 'Захист України', type: 'basic', teacherId: 't7', hours: 2 },
       { id: 'm16', classId: 'c1', name: 'Фізична культура', type: 'basic', teacherId: 't7', hours: 3 },
 
-      // 10-В (Історичний)
-      { id: 'm17', classId: 'c2', name: 'Історія України', type: 'profile', teacherId: 't3', hours: 5 },
-      { id: 'm18', classId: 'c2', name: 'Всесвітня історія', type: 'profile', teacherId: 't3', hours: 3 },
-      { id: 'm19', classId: 'c2', name: 'Правознавство', type: 'profile', teacherId: 't3', hours: 2 },
-      { id: 'm20', classId: 'c2', name: 'Українська мова', type: 'basic', teacherId: 't1', hours: 3 },
+      // 10-В (Історія та громадянська освіта)
+      { id: 'm17', classId: 'c2', name: 'Історія України', type: 'profile', teacherId: 't3', hours: 4 },
+      { id: 'm18', classId: 'c2', name: 'Всесвітня історія та громадянська освіта', type: 'profile', teacherId: 't3', hours: 4 },
+      { id: 'm20', classId: 'c2', name: 'Українська мова і література', type: 'basic', teacherId: 't1', hours: 4 },
       { id: 'm21', classId: 'c2', name: 'Англійська мова', type: 'basic', teacherId: 't4', hours: 3 },
-      { id: 'm22', classId: 'c2', name: 'Математика', type: 'basic', teacherId: 't2', hours: 3 },
-      { id: 'm23', classId: 'c2', name: 'Географія', type: 'basic', teacherId: 't6', hours: 2 },
+      { id: 'm22', classId: 'c2', name: 'Інтегрований курс математики', type: 'basic', teacherId: 't2', hours: 3 },
+      { id: 'm23', classId: 'c2', name: 'Інтегрований природничий курс', type: 'basic', teacherId: 't6', hours: 4 },
+      { id: 'm23a', classId: 'c2', name: 'Мистецтво / Інформатика / Технології', type: 'basic', teacherId: 't8', hours: 3 },
+      { id: 'm23b', classId: 'c2', name: 'Захист України', type: 'basic', teacherId: 't7', hours: 2 },
       { id: 'm24', classId: 'c2', name: 'Фізична культура', type: 'basic', teacherId: 't7', hours: 3 }
     ];
 
     const electives = [
-      { id: 'e1', name: 'Хореографія', teacherId: 't8', hours: 1, counts: { c0: 6, c1: 2, c2: 4 } },
-      { id: 'e2', name: 'Вокал', teacherId: 't8', hours: 1, counts: { c0: 3, c1: 1, c2: 2 } },
-      { id: 'e3', name: 'Основи дизайну', teacherId: 't8', hours: 2, counts: { c0: 5, c1: 4, c2: 3 } },
-      { id: 'e4', name: 'Програмування', teacherId: 't5', hours: 2, counts: { c0: 2, c1: 10, c2: 3 } }
+      { id: 'e1', name: 'Хореографія / Мистецький практикум', teacherId: 't8', hours: 2, counts: { c0: 6, c1: 2, c2: 4 } },
+      { id: 'e2', name: 'Основи дизайну та медіаграмотності', teacherId: 't8', hours: 2, counts: { c0: 5, c1: 4, c2: 3 } },
+      { id: 'e3', name: 'Алгоритмізація та програмування', teacherId: 't5', hours: 2, counts: { c0: 2, c1: 10, c2: 3 } }
     ];
 
-    // schedule[dayIdx][lessonIdx] = { type: 'elective', electiveId } | { type: 'regular', cells: { c0: mandatoryId|null, c1: ..., c2: ... } }
     const schedule = createEmptySchedule();
-
-    return { classes, teachers, mandatory, electives, schedule };
+    return { semester: 1, classes, teachers, mandatory, electives, schedule };
   }
 
   function createEmptySchedule() {
@@ -79,7 +82,7 @@
   }
 
   let state = loadState();
-  let currentSlotTarget = null; // { day, lesson, classId }
+  let currentSlotTarget = null;
   let toastTimer = null;
 
   function loadState() {
@@ -90,6 +93,13 @@
       if (!parsed.classes || !parsed.teachers || !parsed.mandatory || !parsed.electives || !parsed.schedule) {
         return createDemoState();
       }
+      if (parsed.semester !== 1 && parsed.semester !== 2) {
+        parsed.semester = 1;
+      }
+      const fallbackProfiles = ['lang_ukr', 'stem_math_phys', 'soc_hist'];
+      parsed.classes.forEach((cls, i) => {
+        if (!cls.profileId) cls.profileId = fallbackProfiles[i] || 'lang_ukr';
+      });
       return parsed;
     } catch {
       return createDemoState();
@@ -178,10 +188,17 @@
   }
 
   function getClassHoursStats(classId) {
-    const mandatoryPlanned = state.mandatory
-      .filter((m) => m.classId === classId)
-      .reduce((acc, m) => acc + Number(m.hours || 0), 0);
+    const classMandatory = state.mandatory.filter((m) => m.classId === classId);
+    const mandatoryPlanned = classMandatory.reduce((acc, m) => acc + Number(m.hours || 0), 0);
     const electivePlanned = state.electives.reduce((acc, e) => acc + Number(e.hours || 0), 0);
+
+    const peHours = classMandatory
+      .filter((m) => /фізична культура|фізкультура/i.test(m.name))
+      .reduce((acc, m) => acc + Number(m.hours || 0), 0);
+
+    const defenseHours = classMandatory
+      .filter((m) => /захист україни/i.test(m.name))
+      .reduce((acc, m) => acc + Number(m.hours || 0), 0);
 
     let mandatoryPlaced = 0;
     let electivePlaced = 0;
@@ -196,19 +213,25 @@
       }
     }
 
+    const planned = mandatoryPlanned + electivePlanned;
+    const placed = mandatoryPlaced + electivePlaced;
+    const withoutPE = Math.max(0, planned - peHours);
+
     return {
-      planned: mandatoryPlanned + electivePlanned,
-      placed: mandatoryPlaced + electivePlaced,
+      planned,
+      placed,
       mandatoryPlanned,
       mandatoryPlaced,
       electivePlanned,
-      electivePlaced
+      electivePlaced,
+      peHours,
+      defenseHours,
+      withoutPE
     };
   }
 
   function detectConflicts() {
     const conflicts = [];
-    // Map: `${d}_${l}_${classId}` -> true
     const conflictCells = new Set();
 
     for (let d = 0; d < DAYS.length; d++) {
@@ -246,15 +269,41 @@
     return { conflicts, conflictCells };
   }
 
+  function runNormativeAudit() {
+    if (!RULES) return [];
+    const allIssues = [];
+    for (const cls of state.classes) {
+      const st = getClassHoursStats(cls.id);
+      const classIssues = RULES.auditClass({
+        cls,
+        semester: state.semester,
+        peHours: st.peHours,
+        defenseHours: st.defenseHours,
+        totalPlanned: st.planned
+      });
+      allIssues.push(...classIssues);
+    }
+    return allIssues;
+  }
+
   // ===== RENDERING =====
   function renderAll() {
+    syncSemesterControls();
     syncClassLabels();
     renderClasses();
+    renderProfileReferenceBox();
     renderTeachers();
     renderMandatory();
     renderElectives();
     renderKPIs();
     renderSchedule();
+  }
+
+  function syncSemesterControls() {
+    const semSel = document.getElementById('semester-select');
+    if (semSel) semSel.value = String(state.semester);
+    const badge = document.getElementById('grid-semester-badge');
+    if (badge) badge.textContent = state.semester === 2 ? 'ІІ семестр (10 клас)' : 'І семестр (10 клас)';
   }
 
   function syncClassLabels() {
@@ -287,20 +336,35 @@
     const container = document.getElementById('classes-grid');
     container.innerHTML = '';
 
+    const profilesList = RULES ? RULES.profiles : [];
+
     state.classes.forEach((cls, idx) => {
+      const st = getClassHoursStats(cls.id);
       const card = document.createElement('div');
       card.className = 'class-card';
+
+      const profileOptionsHtml = profilesList.map((p) =>
+        `<option value="${p.id}" ${p.id === cls.profileId ? 'selected' : ''}>${escapeHtml(p.label)}</option>`
+      ).join('');
+
       card.innerHTML = `
         <div class="class-card-top">
           <span>Клас #${idx + 1}</span>
-          <span class="badge badge-basic">${getClassHoursStats(cls.id).planned} год/тиж</span>
+          <span class="badge badge-basic">${st.withoutPE}+${st.peHours} = ${st.planned} год/тиж</span>
         </div>
         <div>
           <label for="cls-name-${cls.id}">Назва класу</label>
           <input id="cls-name-${cls.id}" class="form-input" type="text" value="${escapeAttr(cls.name)}" data-cls-id="${cls.id}" data-field="name" />
         </div>
+        ${profilesList.length ? `
         <div>
-          <label for="cls-prof-${cls.id}">Профіль навчання</label>
+          <label for="cls-prof-id-${cls.id}">Типовий профіль (ТОП, ред. № 1674)</label>
+          <select id="cls-prof-id-${cls.id}" class="form-select" data-cls-id="${cls.id}" data-field="profileId">
+            ${profileOptionsHtml}
+          </select>
+        </div>` : ''}
+        <div>
+          <label for="cls-prof-${cls.id}">Відображувана назва профілю</label>
           <input id="cls-prof-${cls.id}" class="form-input" type="text" value="${escapeAttr(cls.profile)}" data-cls-id="${cls.id}" data-field="profile" />
         </div>
       `;
@@ -317,6 +381,51 @@
         renderAll();
       });
     });
+
+    container.querySelectorAll('select[data-field="profileId"]').forEach((sel) => {
+      sel.addEventListener('change', (e) => {
+        const cls = getClassById(e.target.dataset.clsId);
+        if (!cls || !RULES) return;
+        cls.profileId = e.target.value;
+        const prof = RULES.getProfileById(cls.profileId);
+        if (prof) cls.profile = prof.label;
+        saveState('Профіль класу оновлено за наказом № 1674');
+        renderAll();
+      });
+    });
+  }
+
+  function renderProfileReferenceBox() {
+    const box = document.getElementById('profile-reference-box');
+    if (!box || !RULES) return;
+    const sem = state.semester === 2 ? 2 : 1;
+
+    const rowsHtml = state.classes.map((cls) => {
+      const prof = RULES.getProfileById(cls.profileId);
+      if (!prof) return '';
+      const semData = prof.semesters[sem];
+      const branchesStr = Object.entries(semData.branches)
+        .map(([k, v]) => `${k}: <strong>${v}</strong>`)
+        .join(' · ');
+      return `
+        <div class="ref-item">
+          <div class="ref-title">
+            <strong>${escapeHtml(cls.name)}</strong> — ${escapeHtml(prof.label)}
+            <span class="badge badge-profile">${escapeHtml(prof.cluster)}</span>
+            <span class="badge badge-basic">Пул профілю: +${semData.profileMandatoryPool} год · Вибіркові: +${semData.electivePool} год</span>
+          </div>
+          <div class="ref-branches">${branchesStr}</div>
+        </div>
+      `;
+    }).join('');
+
+    box.innerHTML = `
+      <div class="ref-header">
+        <strong>Орієнтир галузей за Додатком 1 (${sem}-й семестр, год/тиж):</strong>
+        <span>${escapeHtml(RULES.meta.shortRef)}</span>
+      </div>
+      ${rowsHtml}
+    `;
   }
 
   function renderTeachers() {
@@ -396,7 +505,6 @@
       btn.addEventListener('click', () => {
         const mid = btn.dataset.delMandatory;
         state.mandatory = state.mandatory.filter((m) => m.id !== mid);
-        // Clean from grid
         for (let d = 0; d < DAYS.length; d++) {
           for (let l = 0; l < LESSONS_PER_DAY; l++) {
             const slot = state.schedule[d][l];
@@ -484,18 +592,22 @@
 
     const cardsHtml = state.classes.map((cls) => {
       const st = getClassHoursStats(cls.id);
-      const overLimit = st.planned > SANITARY_MAX_HOURS || st.placed > SANITARY_MAX_HOURS;
-      const badge = overLimit
-        ? `<span class="badge badge-danger">&gt; ${SANITARY_MAX_HOURS} год</span>`
-        : `<span class="badge badge-ok">Норма ≤ ${SANITARY_MAX_HOURS}</span>`;
+      const overStudentLimit = st.withoutPE > MAX_WITHOUT_PE;
+      const overBudgetLimit = st.planned > MAX_BUDGET_HOURS || st.placed > MAX_BUDGET_HOURS;
+      const isDanger = overStudentLimit || overBudgetLimit;
+      const badge = overStudentLimit
+        ? `<span class="badge badge-danger">&gt; ${MAX_WITHOUT_PE}+${st.peHours} год</span>`
+        : overBudgetLimit
+          ? `<span class="badge badge-warn">&gt; ${MAX_BUDGET_HOURS} год</span>`
+          : `<span class="badge badge-ok">Норма ≤ ${MAX_WITHOUT_PE}+3</span>`;
       return `
-        <div class="kpi-card ${overLimit ? 'kpi-danger' : ''}">
+        <div class="kpi-card ${isDanger ? 'kpi-danger' : ''}">
           <div class="kpi-title">
             <span>${escapeHtml(cls.name)} · ${escapeHtml(cls.profile)}</span>
             ${badge}
           </div>
           <div class="kpi-value">${st.planned} / ${st.placed}</div>
-          <div class="kpi-sub">Заплановано / У сітці (год/тиждень)</div>
+          <div class="kpi-sub">План / У сітці (без фіз-ри: ${st.withoutPE} год)</div>
         </div>
       `;
     }).join('');
@@ -525,6 +637,23 @@
     } else {
       banner.hidden = true;
       banner.innerHTML = '';
+    }
+
+    const auditBanner = document.getElementById('audit-banner');
+    if (auditBanner && RULES) {
+      const issues = runNormativeAudit();
+      auditBanner.hidden = false;
+      if (issues.length === 0) {
+        auditBanner.className = 'alert-banner alert-audit alert-audit-ok';
+        auditBanner.innerHTML = `<strong>Нормативний аудит (${escapeHtml(RULES.meta.shortRef)}, ${state.semester}-й семестр):</strong> критичних порушень по годинах, «Захисту України» та фізкультурі не виявлено.`;
+      } else {
+        const hasErrors = issues.some((i) => i.level === 'error');
+        auditBanner.className = `alert-banner alert-audit ${hasErrors ? 'alert-audit-warn' : ''}`;
+        const itemsHtml = issues
+          .map((i) => `<li>${i.level === 'error' ? '⛔' : i.level === 'warn' ? '⚠️' : 'ℹ️'} ${escapeHtml(i.text)}</li>`)
+          .join('');
+        auditBanner.innerHTML = `<strong>Нормативний аудит (${escapeHtml(RULES.meta.shortRef)}, ${state.semester}-й семестр):</strong><ul>${itemsHtml}</ul>`;
+      }
     }
   }
 
@@ -744,7 +873,6 @@
 
     let html = '';
 
-    // Determine busy teachers in this slot
     const busyTeachers = new Set();
     if (slot.type === 'regular') {
       for (const c of state.classes) {
@@ -839,7 +967,6 @@
   function autoGenerateSchedule() {
     const newSched = createEmptySchedule();
 
-    // 1. Place electives as synchronized horizontal blocks on lessons 5-7 (indices 4-6)
     const electiveQueue = [];
     for (const el of state.electives) {
       for (let i = 0; i < Number(el.hours || 0); i++) {
@@ -858,7 +985,6 @@
       newSched[d][l] = { type: 'elective', electiveId: electiveQueue[eIdx++] };
     }
 
-    // 2. Place mandatory components per class avoiding teacher conflicts
     const remaining = state.mandatory
       .map((m) => ({ ...m, left: Number(m.hours || 0) }))
       .sort((a, b) => (b.type === 'profile' ? 1 : 0) - (a.type === 'profile' ? 1 : 0) || b.left - a.left);
@@ -884,13 +1010,11 @@
       return c;
     }
 
-    // Try placing on lessons 1-7 first, then allow 8th if needed, max 2 same subject/day
     let placedAll = true;
     for (const item of remaining) {
       while (item.left > 0) {
         let placed = false;
 
-        // Pass 1: avoid >1 of same subject per day, avoid teacher conflict
         const dayOrder = [0, 1, 2, 3, 4].sort((a, b) => {
           const ca = newSched[a].filter((s) => s.type === 'regular' && s.cells[item.classId]).length;
           const cb = newSched[b].filter((s) => s.type === 'regular' && s.cells[item.classId]).length;
@@ -911,7 +1035,6 @@
           if (placed) break;
         }
 
-        // Pass 2: allow 2 of same subject per day, still avoid teacher conflict
         if (!placed) {
           for (const d of dayOrder) {
             for (let l = 0; l < LESSONS_PER_DAY; l++) {
@@ -945,6 +1068,7 @@
   function exportCSV() {
     const [c0, c1, c2] = state.classes;
     const rows = [
+      [`Конструктор розкладу 10-х класів (${state.semester}-й семестр) · ${RULES ? RULES.meta.shortRef : ''}`],
       ['День', 'Урок', `${c0.name} (${c0.profile})`, `${c1.name} (${c1.profile})`, `${c2.name} (${c2.profile})`]
     ];
 
@@ -977,12 +1101,12 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'rozklad-10-klasy.csv';
+    a.download = `rozklad-10-klasy-sem${state.semester}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast('Файл rozklad-10-klasy.csv експортовано');
+    showToast(`Файл rozklad-10-klasy-sem${state.semester}.csv експортовано`);
   }
 
   // ===== ESCAPE HELPERS =====
@@ -1000,7 +1124,6 @@
 
   // ===== EVENT WIRING =====
   function initEvents() {
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
@@ -1019,12 +1142,20 @@
       });
     });
 
-    // Global buttons
+    const semSel = document.getElementById('semester-select');
+    if (semSel) {
+      semSel.addEventListener('change', (e) => {
+        state.semester = Number(e.target.value) === 2 ? 2 : 1;
+        saveState(`Обрано ${state.semester}-й семестр 10-го класу`);
+        renderAll();
+      });
+    }
+
     document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
     document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      if (!confirm('Скинути всі дані та розклад до початкових демо-даних?')) return;
+      if (!confirm('Скинути всі дані та розклад до початкових демо-даних (згідно з наказом МОН № 1674)?')) return;
       state = createDemoState();
-      saveState('Демо-дані відновлено');
+      saveState('Демо-дані (ред. № 1674) відновлено');
       renderAll();
     });
 
@@ -1042,7 +1173,6 @@
       renderSchedule();
     });
 
-    // Close modals
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
@@ -1052,7 +1182,6 @@
       });
     });
 
-    // Forms
     document.getElementById('form-teacher').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('teacher-id').value;

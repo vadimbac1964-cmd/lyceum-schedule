@@ -233,6 +233,12 @@ html, body {
   flex-wrap: wrap;
 }
 
+.semester-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
 /* Buttons */
 .btn {
   appearance: none;
@@ -344,6 +350,47 @@ html, body {
   color: var(--text-muted);
   margin-bottom: 3px;
   font-weight: 600;
+}
+
+/* Profile Reference Box */
+.profile-ref-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #c5d9ec;
+  border-radius: var(--radius-sm);
+  background: #f5f9fd;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ref-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--primary);
+}
+
+.ref-item {
+  padding-top: 8px;
+  border-top: 1px dashed #c5d9ec;
+  font-size: 0.81rem;
+}
+
+.ref-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.ref-branches {
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 /* Forms */
@@ -618,6 +665,33 @@ html, body {
   background: var(--danger-bg);
   border-color: var(--danger-border);
   color: var(--danger);
+}
+
+.alert-audit {
+  background: #f4f7fb;
+  border-color: #c5d9ec;
+  color: var(--primary);
+}
+
+.alert-audit-ok {
+  background: var(--success-bg);
+  border-color: #b7dfc9;
+  color: var(--success);
+}
+
+.alert-audit-warn {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning);
+}
+
+.alert-audit ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+
+.alert-audit li {
+  margin-bottom: 3px;
 }
 
 /* Schedule Grid */
