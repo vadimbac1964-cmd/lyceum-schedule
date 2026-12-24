@@ -10,8 +10,24 @@
   <header class="app-header">
     <div class="container header-inner">
       <div class="brand">
-        <div class="brand-badge" aria-hidden="true">10</div>
+        <div class="brand-logo">
+          <img
+            src="logo.png"
+            alt="Емблема Донецького обласного інституту післядипломної педагогічної освіти"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="brand-logo-fallback" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4L40 10V23C40 33.2 33.1 40.9 24 44C14.9 40.9 8 33.2 8 23V10L24 4Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
+              <path d="M15 20.5C15 18.8 18.5 17.5 24 17.5C29.5 17.5 33 18.8 33 20.5V29.5C30.3 28.1 27.3 27.5 24 27.5C20.7 27.5 17.7 28.1 15 29.5V20.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M24 17.5V27.5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="24" cy="12.5" r="2" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
         <div>
+          <p class="brand-affiliation">Донецький обласний інститут післядипломної педагогічної освіти • Кафедра управління та адміністрування</p>
           <h1>Конструктор розкладу профільного ліцею</h1>
           <p class="subtitle">Паралель 10-х класів · Панель директора та завуча · 5-денний тиждень</p>
         </div>
@@ -198,6 +214,7 @@
 
   <footer class="app-footer">
     <div class="container">
+      <p class="footer-affiliation">Донецький обласний інститут післядипломної педагогічної освіти • Кафедра управління та адміністрування</p>
       <p>Конструктор розкладу профільного ліцею · Статичний вебзастосунок (HTML5 / CSS3 / Vanilla JS) · Дані зберігаються у LocalStorage вашого браузера.</p>
     </div>
   </footer>
