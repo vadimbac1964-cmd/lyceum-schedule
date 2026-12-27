@@ -35,8 +35,12 @@
 
       <div class="header-actions">
         <span id="save-status" class="save-indicator" aria-live="polite">Збережено локально</span>
+        <button id="export-xlsx-btn" class="btn btn-outline" type="button">Експорт у Excel (.xlsx)</button>
         <button id="btn-export-csv" class="btn btn-primary" type="button">
           Експорт у CSV (Excel)
+        </button>
+        <button id="btn-print-pdf" class="btn btn-outline" type="button" onclick="window.print()">
+          Друк / PDF
         </button>
         <button id="btn-reset-demo" class="btn btn-outline" type="button">
           Скинути до демо-даних
@@ -48,10 +52,10 @@
   <nav class="tabs-bar" aria-label="Основна навігація">
     <div class="container tabs-inner">
       <button class="tab-btn active" type="button" data-tab="settings" aria-selected="true">
-        1. Налаштування паралелі та курсів
+1. Налаштування паралелі та курсів
       </button>
       <button class="tab-btn" type="button" data-tab="schedule" aria-selected="false">
-        2. Розумна сітка розкладу
+2. Розумна сітка розкладу
       </button>
     </div>
   </nav>
@@ -364,6 +368,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="rules-1674.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

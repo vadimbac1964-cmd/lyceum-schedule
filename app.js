@@ -1109,6 +1109,79 @@
     showToast(`Файл rozklad-10-klasy-sem${state.semester}.csv експортовано`);
   }
 
+  // ===== EXPORT EXCEL (.xlsx) =====
+  function exportScheduleToXlsx() {
+    if (typeof XLSX === 'undefined') {
+      showToast('Не завантажилася бібліотека SheetJS (XLSX). Перевірте інтернет або підключення скрипта.');
+      return;
+    }
+
+    const wb = XLSX.utils.book_new();
+    const [c0, c1, c2] = state.classes;
+
+    const gridRows = [
+      [`Конструктор розкладу 10-х класів (${state.semester}-й семестр) · ${RULES ? RULES.meta.shortRef : ''}`],
+      ['День', 'Урок', `${c0.name} (${c0.profile})`, `${c1.name} (${c1.profile})`, `${c2.name} (${c2.profile})`]
+    ];
+
+    for (let d = 0; d < DAYS.length; d++) {
+      for (let l = 0; l < LESSONS_PER_DAY; l++) {
+        const slot = state.schedule[d][l];
+        if (slot.type === 'elective') {
+          const el = getElectiveById(slot.electiveId);
+          const teacher = el ? getTeacherById(el.teacherId) : null;
+          const label = `Вибірковий: ${el ? el.name : '—'} (${teacher ? getShortName(teacher.name) : '—'})`;
+          gridRows.push([DAYS[d], l + 1, label, label, label]);
+        } else {
+          const cells = [c0, c1, c2].map((cls) => {
+            const mid = slot.cells[cls.id];
+            if (!mid) return '';
+            const m = getMandatoryById(mid);
+            const t = m ? getTeacherById(m.teacherId) : null;
+            return `${m ? m.name : '—'} (${t ? getShortName(t.name) : '—'})`;
+          });
+          gridRows.push([DAYS[d], l + 1, ...cells]);
+        }
+      }
+    }
+
+    const wsGrid = XLSX.utils.aoa_to_sheet(gridRows);
+    wsGrid['!cols'] = [
+      { wch: 14 }, // День
+      { wch: 8 },  // Урок
+      { wch: 46 }, // 10-А
+      { wch: 46 }, // 10-Б
+      { wch: 46 }  // 10-В
+    ];
+    XLSX.utils.book_append_sheet(wb, wsGrid, 'Розклад');
+
+    const mandRows = [['Клас', 'Предмет', 'Тип', 'Учитель', 'Год/тиж']];
+    state.mandatory.forEach((m) => {
+      const cls = getClassById(m.classId);
+      const t = getTeacherById(m.teacherId);
+      mandRows.push([
+        cls ? cls.name : m.classId,
+        m.name,
+        m.type === 'profile' ? 'Профільний' : 'Базовий',
+        t ? t.name : '—',
+        Number(m.hours || 0)
+      ]);
+    });
+    const wsMand = XLSX.utils.aoa_to_sheet(mandRows);
+    wsMand['!cols'] = [
+      { wch: 10 }, // Клас
+      { wch: 40 }, // Предмет
+      { wch: 14 }, // Тип
+      { wch: 30 }, // Учитель
+      { wch: 10 }  // Год/тиж
+    ];
+    XLSX.utils.book_append_sheet(wb, wsMand, 'Обов’язкові');
+
+    const fileName = `rozklad-10-klasy-sem${state.semester}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+    showToast(`Файл ${fileName} експортовано`);
+  }
+
   // ===== ESCAPE HELPERS =====
   function escapeHtml(str) {
     return String(str ?? '')
@@ -1150,6 +1223,9 @@
         renderAll();
       });
     }
+
+    const xlsxBtn = document.getElementById('export-xlsx-btn');
+    if (xlsxBtn) xlsxBtn.addEventListener('click', exportScheduleToXlsx);
 
     document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
     document.getElementById('btn-reset-demo').addEventListener('click', () => {
